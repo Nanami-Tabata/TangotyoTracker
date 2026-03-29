@@ -12,7 +12,9 @@ import SwiftData
 struct TangotyoTrackerApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            WordBook.self,
+            WordSection.self,
+            StudyLog.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
