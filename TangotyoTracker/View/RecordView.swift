@@ -10,6 +10,7 @@ struct RecordView: View {
     @State private var openSectionID: UUID? = nil
 
     var body: some View {
+        let baseColor = Color(hex: wordBook.colorHex)
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
@@ -17,6 +18,7 @@ struct RecordView: View {
                         SectionRecordRow(
                             targetLaps: wordBook.targetLaps, section: section,
                             isOpen: openSectionID == section.id,
+                            baseColor: baseColor,
                             checkedWords: Binding(
                                 get: { viewModel.checkedWords[section.id] ?? [:] },
                                 set: { viewModel.checkedWords[section.id] = $0 }
@@ -67,6 +69,7 @@ struct SectionRecordRow: View {
     let targetLaps: Int
     let section: WordSection
     let isOpen: Bool
+    let baseColor: Color
     @Binding var checkedWords: [Int: Int]
     let onTap: () -> Void
 
@@ -115,7 +118,7 @@ struct SectionRecordRow: View {
             if isOpen {
                 Divider()
                     .padding(.horizontal, 14)
-                WordGridView(section: section, targetLaps: targetLaps, checkedWords: $checkedWords)
+                WordGridView(section: section, targetLaps: targetLaps, baseColor: baseColor, checkedWords: $checkedWords)
                     .transition(.opacity)
             }
         }

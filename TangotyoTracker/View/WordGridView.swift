@@ -3,20 +3,21 @@ import SwiftUI
 struct WordGridView: View {
     let section: WordSection
     let targetLaps: Int
+    let baseColor: Color
     @Binding var checkedWords: [Int: Int]  // 単語番号: 周回数
-
+    
     let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 10)
     let haptic = UIImpactFeedbackGenerator(style: .light)
-
+    
     @State private var cellFrames: [Int: CGRect] = [:]
     @State private var lastCheckedNumber: Int? = nil
-
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("なぞって記録 · 長押しで削除")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-
+            
             LazyVGrid(columns: columns, spacing: 3) {
                 ForEach(1...section.wordCount, id: \.self) { number in
                     let lap = checkedWords[number] ?? 0
@@ -24,6 +25,7 @@ struct WordGridView: View {
                         number: number,
                         lap: lap,
                         targetLaps: targetLaps,
+                        baseColor: baseColor,
                         onLongPress: {
                             if checkedWords[number] != nil {
                                 checkedWords.removeValue(forKey: number)
@@ -50,13 +52,13 @@ struct WordGridView: View {
                         lastCheckedNumber = nil  // 追加
                     }
             )
-
+            
             // 凡例
             HStack(spacing: 8) {
                 ForEach(0...targetLaps, id: \.self) { lap in
                     HStack(spacing: 3) {
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(lapColor(lap: lap, target: targetLaps))
+                            .fill(lapColor(lap: lap, target: targetLaps, baseColor: baseColor))
                             .frame(width: 12, height: 12)
                         Text(lap == 0 ? "未" : "\(lap)周")
                             .font(.system(size: 9))
@@ -65,7 +67,7 @@ struct WordGridView: View {
                 }
             }
             .padding(.top, 4)
-
+            
             HStack {
                 Text("記録済み \(checkedWords.count)語")
                     .font(.caption)
@@ -82,17 +84,17 @@ struct WordGridView: View {
             haptic.prepare()
         }
     }
-
+    
     private func checkCellAt(point: CGPoint) {
         for (number, frame) in cellFrames {
             if frame.contains(point) {
                 if number == lastCheckedNumber { return }
-                            lastCheckedNumber = number
-                            
-                            let current = checkedWords[number] ?? 0
-                            if current < targetLaps {
-                                checkedWords[number] = current + 1
-                                haptic.impactOccurred()
+                lastCheckedNumber = number
+                
+                let current = checkedWords[number] ?? 0
+                if current < targetLaps {
+                    checkedWords[number] = current + 1
+                    haptic.impactOccurred()
                 }
                 break
             }
@@ -110,10 +112,11 @@ struct WordCell: View {
     let number: Int
     let lap: Int
     let targetLaps: Int
+    let baseColor: Color
     let onLongPress: () -> Void
-
+    
     @State private var isPressed = false
-
+    
     var body: some View {
         Text("\(number)")
             .font(.system(size: 8))
@@ -121,8 +124,8 @@ struct WordCell: View {
             .aspectRatio(1, contentMode: .fit)
             .background(
                 isPressed
-                    ? Color.red.opacity(0.5)
-                    : lapColor(lap: lap, target: targetLaps)
+                ? Color.red.opacity(0.5)
+                : lapColor(lap: lap, target: targetLaps, baseColor: baseColor)
             )
             .foregroundStyle(lap == 0 ? Color.secondary : .white)
             .clipShape(RoundedRectangle(cornerRadius: 3))

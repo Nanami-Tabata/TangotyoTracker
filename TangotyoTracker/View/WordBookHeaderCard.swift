@@ -5,6 +5,10 @@ struct WordBookHeaderCard: View {
     @Binding var selectedSection: WordSection?
     @Binding var checkedWords: [UUID: [Int: Int]]
     
+    var baseColor: Color {
+            Color(hex: wordBook.colorHex)
+        }
+
     
     var sortedSections: [WordSection] {
         wordBook.sections.sorted { $0.order < $1.order }
@@ -55,7 +59,8 @@ struct WordBookHeaderCard: View {
                     LapRingView(
                         section: section,
                         targetLaps: wordBook.targetLaps,
-                        checkedWords: checkedWords[section.id] ?? [:]
+                        checkedWords: checkedWords[section.id] ?? [:],
+                        baseColor: baseColor
                     )
                     .frame(width: 110, height: 110)
                     .id(checkedWords[section.id]?.count ?? 0)
@@ -76,7 +81,7 @@ struct WordBookHeaderCard: View {
                 ForEach(0..<wordBook.targetLaps, id: \.self) { i in
                     HStack(spacing: 4) {
                         Circle()
-                            .fill(lapColor(lap: i + 1, target: wordBook.targetLaps))
+                            .fill(lapColor(lap: i + 1, target: wordBook.targetLaps, baseColor: baseColor))
                             .frame(width: 9, height: 9)
                         Text("\(i + 1)周目")
                             .font(.system(size: 10))
@@ -118,7 +123,7 @@ struct WordBookHeaderCard: View {
                                 .fill(Color(.systemGray6))
                                 .frame(height: 4)
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(Color.teal)
+                                .fill(baseColor)
                                 .frame(width: geo.size.width * timeProgress, height: 4)
                         }
                     }
@@ -151,6 +156,7 @@ struct LapRingView: View {
     let section: WordSection
     let targetLaps: Int
     var checkedWords: [Int: Int]
+    var baseColor: Color
     
     var body: some View {
         Canvas { context, size in
@@ -178,7 +184,7 @@ struct LapRingView: View {
                     fillPath.addArc(center: CGPoint(x: cx, y: cy), radius: r,
                                     startAngle: .degrees(-90),
                                     endAngle: .degrees(-90 + 360 * pct), clockwise: false)
-                    context.stroke(fillPath, with: .color(lapColor(lap: lapIndex + 1, target: targetLaps)),
+                    context.stroke(fillPath, with: .color(lapColor(lap: lapIndex + 1, target: targetLaps, baseColor: baseColor)),
                                    style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
                 }
             }

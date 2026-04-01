@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 
 @Observable
 final class WordBookViewModel {
@@ -7,6 +8,8 @@ final class WordBookViewModel {
     var totalSectionCount: Int = 1
     var sectionWordCounts: [Int] = [100]
     var targetLaps: Int = 2// 章ごとの単語数
+    var colorHex: String = "#1D9E75"
+    var selectedColor: Color = Color(hex: "#1D9E75")
 
     // 章数が変わったら配列を自動調整
     // 削除
@@ -30,7 +33,8 @@ final class WordBookViewModel {
         let book = WordBook(
             name: name,
             totalSectionCount: totalSectionCount,
-            targetLaps: targetLaps
+            targetLaps: targetLaps,
+            colorHex: selectedColor.toHex() ?? "#1D9E75"
         )
         for (index, wordCount) in sectionWordCounts.enumerated() {
             let section = WordSection(

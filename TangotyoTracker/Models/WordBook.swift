@@ -9,6 +9,7 @@ final class WordBook {
     var targetEndDate: Date?
     var totalSectionCount: Int = 0
     var targetLaps: Int = 2
+    var colorHex: String = "#1D9E75"
     
     @Relationship(deleteRule: .cascade)
         var sections: [WordSection]
@@ -24,7 +25,8 @@ final class WordBook {
             targetEndDate: Date? = nil,
             isPinned: Bool = false,
             totalSectionCount: Int = 0,
-            targetLaps: Int = 2
+            targetLaps: Int = 2,
+            colorHex: String = "#1D9E75"
         ) {
             self.id            = UUID()
             self.name          = name
@@ -33,6 +35,7 @@ final class WordBook {
             self.sections      = []
             self.totalSectionCount = totalSectionCount
             self.targetLaps = targetLaps
+            self.colorHex = colorHex
         }
     
 }

@@ -23,7 +23,8 @@ struct WordBookDetailView: View {
                 // セクション一覧
                 VStack(spacing: 8) {
                     ForEach(sortedSections) { section in
-                        SectionProgressRow(section: section, targetLaps: wordBook.targetLaps, checkedWords: Binding(
+                        SectionProgressRow(section: section, targetLaps: wordBook.targetLaps,
+                                           baseColor: Color(hex: wordBook.colorHex),checkedWords: Binding(
                             get: { checkedWords[section.id] ?? [:] },
                             set: { checkedWords[section.id] = $0 }
                         ))
@@ -58,6 +59,8 @@ struct WordBookDetailView: View {
 struct SectionProgressRow: View {
     let section: WordSection
     let targetLaps: Int
+    let baseColor: Color
+    
     @State private var showGrid = false
     @Binding var checkedWords: [Int: Int]
     @Environment(\.modelContext) private var context
@@ -115,6 +118,7 @@ struct SectionProgressRow: View {
                                 WordGridView(
                                     section: section,
                                     targetLaps: targetLaps,
+                                    baseColor: baseColor, 
                                     checkedWords: $checkedWords
                                 )
                                 .padding()

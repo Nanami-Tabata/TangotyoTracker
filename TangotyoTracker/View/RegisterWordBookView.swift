@@ -5,7 +5,8 @@ struct RegisterWordBookView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel = WordBookViewModel()
     @State private var goToEditSections = false
-
+    @State private var goToColorPicker = false
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -38,10 +39,22 @@ struct RegisterWordBookView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("次へ") {
                         viewModel.confirmSectionCount()
-                        goToEditSections = true
+                        goToColorPicker = true
                     }
                     .disabled(viewModel.name.isEmpty)
                 }
+            }
+            .navigationDestination(isPresented: $goToColorPicker) {
+                ColorPickerView(
+                    selectedColor: $viewModel.selectedColor,
+                    targetLaps: viewModel.targetLaps,
+                    onNext: {
+                        goToEditSections = true
+                    },
+                    onCancel: {
+                        goToColorPicker = false
+                    }
+                )
             }
             .navigationDestination(isPresented: $goToEditSections) {
                 EditSectionsView(viewModel: viewModel, onDismiss: { dismiss() })
