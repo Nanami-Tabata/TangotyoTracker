@@ -5,6 +5,7 @@ struct WordBookHeaderCard: View {
     @Binding var selectedSection: WordSection?
     @Binding var checkedWords: [UUID: [Int: Int]]
     
+    
     var baseColor: Color {
             Color(hex: wordBook.colorHex)
         }
@@ -150,88 +151,10 @@ struct WordBookHeaderCard: View {
     }
 }
 
-// MARK: - LapRingView
 
-struct LapRingView: View {
-    let section: WordSection
-    let targetLaps: Int
-    var checkedWords: [Int: Int]
-    var baseColor: Color
+
+
     
-    var body: some View {
-        Canvas { context, size in
-            let cx = size.width / 2
-            let cy = size.height / 2
-            let maxR = min(cx, cy) - 4
-            let strokeWidth: CGFloat = 8
-            let gap: CGFloat = 4
-            
-            for i in 0..<targetLaps {
-                let lapIndex = targetLaps - 1 - i
-                let r = maxR - CGFloat(i) * (strokeWidth + gap)
-                let pct = lapProgress(lapIndex: lapIndex)
-                let circ = 2 * Double.pi * r
-                
-                // トラック
-                var trackPath = Path()
-                trackPath.addArc(center: CGPoint(x: cx, y: cy), radius: r,
-                                 startAngle: .degrees(0), endAngle: .degrees(360), clockwise: false)
-                context.stroke(trackPath, with: .color(Color(.systemGray6)), lineWidth: strokeWidth)
-                
-                // フィル
-                if pct > 0 {
-                    var fillPath = Path()
-                    fillPath.addArc(center: CGPoint(x: cx, y: cy), radius: r,
-                                    startAngle: .degrees(-90),
-                                    endAngle: .degrees(-90 + 360 * pct), clockwise: false)
-                    context.stroke(fillPath, with: .color(lapColor(lap: lapIndex + 1, target: targetLaps, baseColor: baseColor)),
-                                   style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
-                }
-            }
-        }
-    }
-    
-    private func lapProgress(lapIndex: Int) -> Double {
-        let count = checkedWords.values.filter { $0 >= lapIndex + 1 }.count
-        return Double(count) / Double(section.wordCount)
-    }
-}
+   
 
-// MARK: - 小パーツ
-
-struct StatItem: View {
-    let value: String
-    let label: String
-    var color: Color = .primary
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.title2)
-                .fontWeight(.medium)
-                .foregroundStyle(color)
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-struct DateBlock: View {
-    let date: Date
-    let label: String
-    
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(date.formatted(.dateTime.month().day()))
-                .font(.subheadline)
-                .fontWeight(.medium)
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-// MARK: - 周回色
 
